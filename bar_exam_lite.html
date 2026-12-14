@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>변호사시험 답안 관리</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#182230;--muted:#687386;--line:#e5e8ee;--navy:#172b4d;--blue:#315efb;--soft:#edf2ff;--green:#13845b;--amber:#a86408;--red:#bd3b42;--shadow:0 8px 28px rgba(20,32,55,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--navy);color:#fff;font-weight:650}button.secondary{background:#eef1f6;color:#263449}button.outline{background:#fff;color:var(--navy);border:1px solid var(--line)}button.danger{background:#fff0f0;color:var(--red)}button.small{padding:7px 10px;font-size:13px}
+.app{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh;align-items:stretch}.sidebar{position:sticky;top:0;align-self:start;overflow-y:auto;background:#14243e;color:#fff;padding:25px 16px;display:flex;flex-direction:column;gap:22px;min-height:100vh;height:100vh}.sidebar-head{display:flex;flex-direction:column;gap:14px}.brand{padding:0 10px}.brand strong{font-size:19px;letter-spacing:.4px}.brand small{display:block;color:#aab7cb;margin-top:4px}.mode-switch{display:flex;gap:4px;padding:4px;background:#0d1b30;border:1px solid #344967;border-radius:12px}.mode-switch button{flex:1;min-width:0;background:transparent;color:#b9c7da;padding:8px 5px;font-size:12px;white-space:nowrap;border:1px solid transparent}.mode-switch button.active{background:#fff;color:#172b4d;border-color:#fff;box-shadow:0 2px 7px #0002}.nav{display:grid;gap:6px}.nav button{background:transparent;color:#c7d1e0;text-align:left;font-weight:550;padding:12px}.nav button.active,.nav button:hover{background:#263c60;color:#fff}.nav .ico{display:inline-block;width:25px}.side-note{margin-top:auto;border-top:1px solid #31435e;padding:16px 10px;color:#aab7cb;font-size:12px}
+main{padding:0 30px 30px;max-width:1500px;width:100%;margin:0 auto;align-self:start;min-width:0}.top{position:static;z-index:auto;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin:0 -1px 26px;padding:22px 1px 18px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 5px 14px rgba(20,32,55,.035);}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.2px}.top h1{font-size:28px;margin:3px 0}.sub{color:var(--muted);margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 24px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.metric-label{font-size:13px;color:var(--muted)}.metric{font-size:29px;font-weight:800;margin-top:5px}.metric-note{font-size:12px;color:var(--muted)}.section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 0 12px}.section-title h2{font-size:17px;margin:0}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h3{margin:0 0 13px;font-size:16px}.muted{color:var(--muted)}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #ccd3df;border-radius:12px}.list{display:grid;gap:9px}.item{border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item strong{display:block}.item small{color:var(--muted)}.tag{display:inline-block;border-radius:20px;background:var(--soft);color:#294bd0;padding:3px 8px;font-size:11px;font-weight:700;margin:2px}.tag.green{background:#e9f7f0;color:var(--green)}.tag.amber{background:#fff5e5;color:var(--amber)}
+.page{display:none}.page.active{display:block}#issues,#materials,#exams{display:none!important}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{max-width:230px}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:13px;font-weight:700;color:#3c4859}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;padding:10px 11px;border:1px solid #d9dee7;border-radius:9px;background:#fff;color:var(--ink)}textarea{min-height:105px;resize:vertical}.formgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.formgrid .field{min-width:0}.formgrid .full{grid-column:1/-1}.formgrid input,.formgrid select,.formgrid textarea{min-width:0;max-width:100%}.modal{display:none;position:fixed;inset:0;background:rgba(12,22,39,.48);z-index:10;padding:20px;overflow:auto}.modal.open{display:block}.dialog{max-width:760px;margin:4vh auto;background:#fff;border-radius:18px;padding:23px;box-shadow:0 20px 70px #0003}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.dialog-head h2{margin:0;font-size:20px}.close{background:#eef1f6;color:#27354a}.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);border-radius:20px}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:var(--muted);font-weight:700}.score{font-size:21px;font-weight:800}.pillrow{display:flex;gap:5px;flex-wrap:wrap}.hint{background:#f4f7fc;border-radius:10px;padding:12px;color:#506078;font-size:13px}.footer-note{font-size:12px;color:var(--muted);margin-top:18px}.file-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mode-toggle{display:flex;gap:8px;padding:5px;background:#eef1f6;border-radius:12px}.mode-toggle button{flex:1;background:transparent;color:#526075;border:1px solid transparent;padding:11px 14px}.mode-toggle button.active{background:#fff;color:var(--navy);border-color:#dce2ec;box-shadow:0 2px 7px rgba(20,32,55,.08)}.file-link{background:#eef3ff;color:#294bd0;border:1px solid #dbe4ff;padding:5px 9px;border-radius:8px;font-size:12px}.trend-row{display:grid;grid-template-columns:minmax(105px,1fr) 2fr 54px;gap:10px;align-items:center;margin:10px 0;font-size:13px}.trend-track{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden}.trend-track span{display:block;height:100%;background:var(--blue);border-radius:20px}.insight-list{display:grid;gap:9px}.insight{border:1px solid var(--line);border-radius:10px;padding:11px}.insight small{color:var(--muted)}.archived-note{background:#fff7e8;color:#80520b;border-radius:8px;padding:8px 10px;font-size:12px}
+@media(max-width:900px){.app{grid-template-columns:1fr;align-items:stretch}.sidebar{position:sticky;top:0;z-index:5;padding:10px 12px;gap:10px;min-height:auto;height:auto}.sidebar-head{display:flex;flex-direction:row;justify-content:flex-end;align-items:center}.brand{display:none}.mode-switch{width:min(260px,100%)}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.side-note{display:none}main{padding:0 18px 18px;margin:0 auto;align-self:start}.top{padding:16px 1px 14px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.metric{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="sidebar-head">
+    <div class="brand"><strong>변호사시험 답안 관리</strong></div>
+    <div class="mode-switch" role="group" aria-label="학습 모드 전환">
+      <button type="button" id="siteCaseMode" onclick="switchSiteMode('사례형')">사례형</button>
+      <button type="button" id="siteRecordMode" onclick="switchSiteMode('기록형')">기록형</button>
+    </div>
+  </div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="dashboard"><span class="ico">⌂</span>대시보드</button>
+    <button data-page="answers"><span class="ico">✎</span>답안 관리</button>
+    <button data-page="backup"><span class="ico">⇧</span>Gemini 설정 · 백업</button>
+  </nav>
+  <div class="side-note">개인 학습 공간 (Gemini)<br>브라우저 로컬 저장소를 사용합니다.</div>
+</aside>
+<main>
+<header class="top"><div><h1 id="pageTitle">대시보드</h1></div><div class="actions"><button class="outline" onclick="exportData()">백업 내보내기</button><button onclick="openAnswerModal()">＋ 답안 등록</button></div></header>
+
+<section class="page active" id="dashboard">
+  <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><div class="metric-label">누적 답안</div><div class="metric" id="mAnswers">0</div><div class="metric-note">등록된 답안 기록</div></div>
+    <div class="card"><div class="metric-label">채점 완료</div><div class="metric" id="mGraded">0</div><div class="metric-note">점수가 입력된 답안</div></div>
+    <div class="card"><div class="metric-label">Gemini 연결</div><div class="metric" id="mIssues" style="font-size:21px;margin-top:9px">미설정</div><div class="metric-note">설정 메뉴에서 키 입력</div></div>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="metric-label">평균 점수</div><div class="metric" id="aAverage">—</div><div class="metric-note">답안별 최신 채점 기준 · 100점 환산</div></div>
+    <div class="card"><div class="metric-label">최고 점수</div><div class="metric" id="aBest">—</div></div>
+    <div class="card"><div class="metric-label">최저 점수</div><div class="metric" id="aLow">—</div></div>
+    <div class="card"><div class="metric-label">채점 답안 수</div><div class="metric" id="aCount">0</div><div class="metric-note">재첨삭은 답안 1개로 집계</div></div>
+  </div>
+  <div class="panel"><h3 id="analyticsModeHeading">사례형의 과목별 평균 점수</h3><div id="subjectStats"></div></div>
+  <div class="section-title"><h2>빠른 시작</h2></div>
+  <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><h3>1. API 키 등록하기</h3><p class="muted">Google AI Studio에서 발급받은 Gemini API 키를 입력합니다.</p><button class="small" onclick="showPage('backup')">Gemini 설정 열기</button></div>
+    <div class="card"><h3>2. 답안 기록하기</h3><p class="muted">문제·작성 답안·모범답안 텍스트를 등록합니다.</p><button class="small secondary" onclick="openAnswerModal()">답안 등록</button></div>
+    <div class="card"><h3>3. Gemini 첨삭 받기</h3><p class="muted">답안 관리에서 버튼 하나로 Gemini 첨삭을 실행합니다.</p><button class="small secondary" onclick="showPage('answers')">답안 관리로 이동</button></div>
+  </div>
+</section>
+
+<section class="page" id="answers">
+  <div class="toolbar"><input id="answerSearch" placeholder="답안 제목·과목 검색" oninput="renderAnswers()"><select id="subjectFilter" onchange="renderAnswers()"><option value="">전체 과목</option></select><button class="outline" id="archiveViewToggle" onclick="toggleArchivedView()">보관 답안 보기</button><button onclick="openAnswerModal()">＋ 새 답안</button></div>
+  <div class="panel"><div id="answerList" class="list"></div></div>
+</section>
+
+<section class="page" id="issues">
+  <div class="toolbar"><input id="issueSearch" placeholder="쟁점·판례·키워드 검색" oninput="renderIssues()"><select id="issueSubject" onchange="renderIssues()"><option value="">전체 과목</option></select><button onclick="openIssueModal()">＋ 법리 추가</button></div>
+  <div class="panel"><div id="issueList" class="list"></div></div>
+</section>
+
+<section class="page" id="materials">
+  <div class="toolbar"><input id="materialSearch" placeholder="자료명 검색" oninput="renderMaterials()"><select id="materialType" onchange="renderMaterials()"><option value="">전체 유형</option><option>모범답안</option><option>암기장</option><option>기타</option></select><button onclick="openMaterialModal()">＋ 자료 등록</button></div>
+  <div class="panel"><div id="materialList" class="list"></div></div>
+</section>
+
+<section class="page" id="exams">
+  <div class="toolbar"><input id="examSearch" placeholder="시험명·회차 검색" oninput="renderExams()"><button onclick="openExamModal()">＋ 시험 등록</button></div>
+  <div class="panel"><div id="examList" class="list"></div></div>
+</section>
+
+
+
+<section class="page" id="backup">
+  <div class="panel" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <h3 style="margin:0">Gemini API 연결 설정</h3>
+      <a class="file-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:7px 11px;font-size:13px;font-weight:650">Google AI Studio에서 API 키 발급 ↗</a>
+    </div>
+    <div class="field"><label>Gemini API 키 *</label><input id="geminiApiKey" type="password" placeholder="AIza..."></div>
+    <div class="field"><label>사용할 모델</label>
+      <select id="geminiModel">
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (무료 티어 지원 · 기본 추천)</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (대체 모델)</option>
+      </select>
+    </div>
+    <div class="actions" style="margin-bottom:10px">
+      <button onclick="saveGeminiSettings()">설정 저장</button>
+      <button class="danger" onclick="clearGeminiSettings()">API 키 삭제</button>
+    </div>
+    <div id="geminiStatus" class="hint" role="status">Gemini API 키가 아직 등록되지 않았습니다.</div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>데이터 백업</h3><p class="muted">등록한 답안, 첨삭, 법리 노트, 자료, 시험 기록을 JSON 파일로 저장합니다.</p><button onclick="exportData()">JSON 백업 다운로드</button><div class="field" style="margin-top:18px"><label>백업 파일 복원</label><input type="file" id="importFile" accept=".json,application/json"></div><button class="secondary" onclick="importData()">백업 복원하기</button></div>
+    <div class="panel"><h3>저장 및 개인정보 안내</h3><p>이 버전은 파일 업로드나 외부 클라우드 연결 없이 브라우저 로컬 저장소만 사용합니다.</p><ul class="muted"><li>중요한 자료는 정기적으로 JSON 백업을 내려받으세요.</li><li>민감한 개인정보가 포함된 텍스트는 입력하지 않는 것을 권장합니다.</li></ul><button class="danger" onclick="clearData()">모든 로컬 데이터 삭제</button></div>
+  </div>
+</section>
+</main></div>
+
+<div class="modal" id="answerModal"><div class="dialog"><div class="dialog-head"><h2 id="answerModalTitle">답안 등록</h2><button class="close" onclick="closeModal('answerModal')">닫기</button></div>
+<form id="answerForm"><input type="hidden" id="answerId"><div class="formgrid">
+<div class="field"><label>답안 제목 *</label><input id="ansTitle" required placeholder="예: 2026년 제1회 민법 사례형"></div>
+<div class="field"><label>작성일</label><input id="ansDate" type="date"></div>
+<div class="field"><label>배점</label><input id="ansMax" type="number" min="1" value="100"></div>
+<div class="field"><label>작성 시간(분)</label><input id="ansTime" type="number" min="0" placeholder="예: 100"></div>
+<div class="field"><label>답안 유형</label><div class="hint" id="answerModeLabel">사례형</div><input type="hidden" id="ansType" value="사례형"></div>
+<div class="field"><label>과목 *</label><select id="ansSubject" required><option value="">과목 선택</option></select></div>
+
+<div class="field full">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <label for="ansQuestionText" style="margin:0">1. 문제 (직접 입력 또는 PDF 첨부)</label>
+    <label class="file-link" style="cursor:pointer;margin:0">PDF 첨부<input type="file" id="ansQuestionPdf" accept="application/pdf,.pdf" style="display:none" onchange="handlePdfAttach(event,'question')"></label>
+  </div>
+  <div id="questionPdfChip" class="pillrow"></div>
+  <textarea id="ansQuestionText" style="min-height:110px" placeholder="문제 및 사실관계 내용을 직접 입력하거나 붙여넣으세요. (PDF만 첨부해도 됩니다)"></textarea>
+</div>
+
+<div class="field full">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <label for="ansAnswerText" style="margin:0">2. 나의 답안 (직접 입력 또는 PDF 첨부)</label>
+    <label class="file-link" style="cursor:pointer;margin:0">PDF 첨부<input type="file" id="ansAnswerPdf" accept="application/pdf,.pdf" style="display:none" onchange="handlePdfAttach(event,'answer')"></label>
+  </div>
+  <div id="answerPdfChip" class="pillrow"></div>
+  <textarea id="ansAnswerText" style="min-height:165px" placeholder="작성한 답안을 직접 입력하거나 붙여넣으세요. (PDF만 첨부해도 됩니다)"></textarea>
+</div>
+
+<div class="field full">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <label for="ansModelText" style="margin:0">3. 모범 답안 (선택 · 직접 입력 또는 PDF 첨부)</label>
+    <label class="file-link" style="cursor:pointer;margin:0">PDF 첨부<input type="file" id="ansModelPdf" accept="application/pdf,.pdf" style="display:none" onchange="handlePdfAttach(event,'model')"></label>
+  </div>
+  <div id="modelPdfChip" class="pillrow"></div>
+  <textarea id="ansModelText" style="min-height:105px" placeholder="모범답안이나 채점기준을 입력하거나 PDF를 첨부하세요."></textarea>
+</div>
+
+<div class="field full">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <label for="ansReferenceText" style="margin:0">4. 참고 자료 (선택 · 직접 입력 또는 PDF 첨부)</label>
+    <label class="file-link" style="cursor:pointer;margin:0">PDF 첨부<input type="file" id="ansReferencePdf" accept="application/pdf,.pdf" style="display:none" onchange="handlePdfAttach(event,'reference')"></label>
+  </div>
+  <div id="referencePdfChip" class="pillrow"></div>
+  <textarea id="ansReferenceText" style="min-height:105px" placeholder="판례 요약, 조문 메모, 강의노트 등 참고자료를 입력하거나 PDF를 첨부하세요."></textarea>
+</div>
+</div><div class="actions"><button type="submit" id="answerSaveButton">저장</button><button type="button" class="secondary" onclick="closeModal('answerModal')">취소</button></div></form></div></div>
+
+<div class="modal" id="aiResultModal"><div class="dialog" style="max-width:980px"><div class="dialog-head"><div><h2 id="aiResultTitle">Gemini 첨삭 결과</h2><small class="muted" id="aiResultMeta"></small></div><button class="close" onclick="closeModal('aiResultModal')">닫기</button></div><div id="aiResultBody"></div></div></div>
+
+<script>
+const KEY='barExamLab_gemini_v1';
+const GEMINI_KEY_STORAGE='barExamLab_gemini_apiKey';
+const GEMINI_MODEL_STORAGE='barExamLab_gemini_model';
+const subjects=['헌법','행정법','형법','형사소송법','민법','민사소송법','상법','공법','형사법','민사법','선택법'];
+const caseSubjects=['민법','민사소송법','상법','형법','형사소송법','헌법','행정법'];
+const recordSubjects=['민사법','형사법','공법'];
+let db=load();
+let siteMode=localStorage.getItem('barExamLab_gemini_mode')==='기록형'?'기록형':'사례형';
+let showArchivedAnswers=false;
+
+function blank(){return {answers:[],grades:[],issues:[],materials:[],exams:[]}}
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+function modeSubjects(){return siteMode==='기록형'?recordSubjects:caseSubjects;}
+
+function getGeminiKey(){return (localStorage.getItem(GEMINI_KEY_STORAGE)||'').trim();}
+function getGeminiModel(){const m=(localStorage.getItem(GEMINI_MODEL_STORAGE)||'').trim();if(!m||m==='gemini-2.5-flash')return 'gemini-3.5-flash-lite';return m;}
+function saveGeminiSettings(){
+  const k=document.getElementById('geminiApiKey').value.trim();
+  const m=document.getElementById('geminiModel').value;
+  if(!k){alert('Gemini API 키를 입력해 주세요.');return;}
+  localStorage.setItem(GEMINI_KEY_STORAGE,k);
+  localStorage.setItem(GEMINI_MODEL_STORAGE,m);
+  refreshGeminiStatus();
+  renderDashboard();
+  alert('Gemini 설정이 저장되었습니다.');
+}
+function clearGeminiSettings(){
+  localStorage.removeItem(GEMINI_KEY_STORAGE);
+  document.getElementById('geminiApiKey').value='';
+  refreshGeminiStatus();
+  renderDashboard();
+}
+function refreshGeminiStatus(){
+  const k=getGeminiKey(),m=getGeminiModel();
+  const el=document.getElementById('geminiStatus');
+  if(document.getElementById('geminiApiKey'))document.getElementById('geminiApiKey').value=k;
+  if(document.getElementById('geminiModel'))document.getElementById('geminiModel').value=m;
+  if(el){
+    el.textContent=k?`연결 준비 완료 · 선택된 모델: ${m}`:'Gemini API 키가 아직 등록되지 않았습니다.';
+    el.style.borderLeft=k?'4px solid #13845b':'4px solid #bd3b42';
+  }
+}
+
+function updateSiteModeUI(){
+  document.getElementById('siteCaseMode').classList.toggle('active',siteMode==='사례형');
+  document.getElementById('siteRecordMode').classList.toggle('active',siteMode==='기록형');
+  document.getElementById('analyticsModeHeading').textContent=siteMode+'의 과목별 평균 점수';
+}
+function switchSiteMode(mode){
+  if(!['사례형','기록형'].includes(mode)||mode===siteMode)return;
+  siteMode=mode;
+  localStorage.setItem('barExamLab_gemini_mode',siteMode);
+  const f=document.getElementById('subjectFilter');if(f)f.value='';
+  updateSiteModeUI();
+  const activePage=document.querySelector('.page.active')?.id||'dashboard';
+  showPage(activePage);
+}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  const names={
+    dashboard:'대시보드',
+    answers:'답안 관리',
+    backup:'Gemini 설정 · 백업'
+  };
+  document.getElementById('pageTitle').textContent=names[id];
+  renderAll();
+}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+function updateAnswerSubjectOptions(mode,selected=''){
+  const el=document.getElementById('ansSubject');
+  const options=mode==='기록형'?recordSubjects:caseSubjects;
+  el.innerHTML='<option value="">과목 선택</option>'+options.map(x=>`<option value="${x}">${x}</option>`).join('');
+  if(options.includes(selected))el.value=selected;
+}
+let draftPdfFiles={question:null,answer:null,model:null,reference:null};
+
+function formatBytes(bytes){
+  if(!bytes)return '0KB';
+  if(bytes<1024*1024)return (bytes/1024).toFixed(0)+'KB';
+  return (bytes/(1024*1024)).toFixed(1)+'MB';
+}
+
+function renderPdfChips(){
+  const map={
+    question:'questionPdfChip',
+    answer:'answerPdfChip',
+    model:'modelPdfChip',
+    reference:'referencePdfChip'
+  };
+  Object.entries(map).forEach(([slot,elId])=>{
+    const el=document.getElementById(elId);
+    const f=draftPdfFiles[slot];
+    if(!el)return;
+    if(!f){el.innerHTML='';return;}
+    el.innerHTML=`<span class="tag green">PDF: ${esc(f.name)} (${formatBytes(f.size)})</span><button type="button" class="small danger" style="padding:3px 8px;font-size:11px" onclick="removePdfAttach('${slot}')">제거</button>`;
+  });
+}
+
+function removePdfAttach(slot){
+  draftPdfFiles[slot]=null;
+  const inputMap={question:'ansQuestionPdf',answer:'ansAnswerPdf',model:'ansModelPdf',reference:'ansReferencePdf'};
+  const inp=document.getElementById(inputMap[slot]);
+  if(inp)inp.value='';
+  renderPdfChips();
+}
+
+function readFileAsBase64(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const res=String(reader.result||'');
+      const idx=res.indexOf(',');
+      resolve(idx>=0?res.slice(idx+1):res);
+    };
+    reader.onerror=()=>reject(new Error('PDF 파일을 읽지 못했습니다.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePdfAttach(event,slot){
+  const file=event.target.files?.[0];
+  if(!file)return;
+  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+  if(!isPdf){alert('PDF 파일만 첨부할 수 있습니다.');event.target.value='';return;}
+  if(file.size>18*1024*1024){alert('18MB 이하의 PDF 파일을 선택해 주세요.');event.target.value='';return;}
+  try{
+    const base64=await readFileAsBase64(file);
+    draftPdfFiles[slot]={name:file.name,size:file.size,mimeType:'application/pdf',base64};
+    renderPdfChips();
+  }catch(err){
+    alert(err.message||'PDF 첨부 중 오류가 발생했습니다.');
+  }finally{
+    event.target.value='';
+  }
+}
+
+function openAnswerModal(a=null){
+  document.getElementById('answerForm').reset();
+  document.getElementById('answerId').value=a?.id||'';
+  document.getElementById('answerModalTitle').textContent=a?'답안 수정':'답안 등록';
+  document.getElementById('ansTitle').value=a?.title||'';
+  const mode=a?(a.type==='기록형'?'기록형':'사례형'):siteMode;
+  document.getElementById('ansType').value=mode;
+  document.getElementById('answerModeLabel').textContent=mode;
+  updateAnswerSubjectOptions(mode,a?.subject||'');
+  document.getElementById('ansDate').value=a?.date||dateNow();
+  document.getElementById('ansMax').value=a?.max||100;
+  document.getElementById('ansTime').value=a?.time||'';
+  document.getElementById('ansQuestionText').value=a?.questionText||'';
+  document.getElementById('ansAnswerText').value=a?.answerText||'';
+  document.getElementById('ansModelText').value=a?.modelText||'';
+  document.getElementById('ansReferenceText').value=a?.referenceText||'';
+  draftPdfFiles={
+    question:a?.questionPdf?{...a.questionPdf}:null,
+    answer:a?.answerPdf?{...a.answerPdf}:null,
+    model:a?.modelPdf?{...a.modelPdf}:null,
+    reference:a?.referencePdf?{...a.referencePdf}:null
+  };
+  renderPdfChips();
+  openModal('answerModal');
+}
+
+document.getElementById('answerForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const qText=document.getElementById('ansQuestionText').value.trim();
+  const aText=document.getElementById('ansAnswerText').value.trim();
+  const hasQuestion=Boolean(qText||draftPdfFiles.question);
+  const hasAnswer=Boolean(aText||draftPdfFiles.answer);
+  if(!hasQuestion){
+    alert('문제 내용을 직접 입력하거나 PDF 파일을 첨부해 주세요.');
+    return;
+  }
+  if(!hasAnswer){
+    alert('나의 답안 내용을 직접 입력하거나 PDF 파일을 첨부해 주세요.');
+    return;
+  }
+  const id=document.getElementById('answerId').value||uid();
+  const old=db.answers.find(x=>x.id===id)||{};
+  const a={
+    ...old,
+    id,
+    title:document.getElementById('ansTitle').value.trim(),
+    type:document.getElementById('ansType').value,
+    subject:document.getElementById('ansSubject').value,
+    date:document.getElementById('ansDate').value,
+    max:+document.getElementById('ansMax').value||100,
+    time:+document.getElementById('ansTime').value||0,
+    questionText:qText,
+    answerText:aText,
+    modelText:document.getElementById('ansModelText').value.trim(),
+    referenceText:document.getElementById('ansReferenceText').value.trim(),
+    questionPdf:draftPdfFiles.question,
+    answerPdf:draftPdfFiles.answer,
+    modelPdf:draftPdfFiles.model,
+    referencePdf:draftPdfFiles.reference
+  };
+  const index=db.answers.findIndex(x=>x.id===id);
+  if(index>=0)db.answers[index]=a;else db.answers.unshift(a);
+  save();
+  closeModal('answerModal');
+});
+
+function aiResultHtml(r){
+  const section=(title,items)=>items?.length?`<section class="panel" style="margin:12px 0"><h3>${esc(title)}</h3><ul>${items.map(x=>`<li style="margin:6px 0">${esc(typeof x==='string'?x:(x.text||x.issue||JSON.stringify(x)))}</li>`).join('')}</ul></section>`:'';
+  const criteria=(r.criteria||[]).map(x=>`<tr><td>${esc(x.name||'')}</td><td>${esc(x.score??'—')} / ${esc(x.max??'—')}</td><td>${esc(x.comment||'')}</td></tr>`).join('');
+  const issues=(r.issue_analysis||[]).map(x=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(x.issue||'쟁점')}</b><div class="muted">배점: ${esc(x.points_awarded??'—')} / ${esc(x.points_possible??'—')}</div><p><b>기대 내용:</b> ${esc(x.expected||'')}</p><p><b>내 답안 평가:</b> ${esc(x.evaluation||'')}</p></div>`).join('');
+  const corrections=(r.corrections||[]).map(x=>`<div style="border-top:1px solid var(--line);padding:10px 0"><p><b>기존 표현:</b> ${esc(x.original_excerpt||'')}</p><p><b>문제점:</b> ${esc(x.problem||'')}</p><p><b>수정 제안:</b> ${esc(x.suggested_revision||'')}</p></div>`).join('');
+  const previous=(r.previous_attempt_comparison||[]).map(x=>`<li><b>${esc(x.issue||'비교 사항')}:</b> ${esc(x.status||'')} ${esc(x.comment||'')}</li>`).join('');
+  return `<div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="metric-label">Gemini 평가 점수</div><div class="metric">${esc(r.total_score??'—')}<small style="font-size:15px"> / ${esc(r.max_score??'—')}</small></div></div><div class="card"><div class="metric-label">총평</div><div style="margin-top:8px">${esc(r.summary||'')}</div></div></div>
+  ${criteria?`<section class="panel"><h3>항목별 평가</h3><table class="table"><thead><tr><th>평가 항목</th><th>점수</th><th>평가</th></tr></thead><tbody>${criteria}</tbody></table></section>`:''}
+  ${issues?`<section class="panel" style="margin:12px 0"><h3>쟁점별 분석</h3>${issues}</section>`:''}
+  ${section('잘한 점',r.strengths)}${section('누락·부족한 쟁점',r.missing_issues)}
+  ${corrections?`<section class="panel" style="margin:12px 0"><h3>문장·논증별 수정 제안</h3>${corrections}</section>`:''}
+  ${r.improved_answer?`<section class="panel" style="margin:12px 0"><h3>개선 답안 예시</h3><div style="white-space:pre-wrap">${esc(r.improved_answer)}</div></section>`:''}
+  ${previous?`<section class="panel" style="margin:12px 0"><h3>이전 답안과 비교</h3><ul>${previous}</ul></section>`:''}
+  ${section('다음 학습 과제',r.next_study_tasks)}${section('확인·주의 사항',r.caveats)}
+  <p class="footer-note">AI 평가는 학습 보조 의견입니다. 법령·판례의 현행성과 정확성은 원문으로 다시 확인해 주세요.</p>`;
+}
+
+function openAIResult(result,title,meta=''){
+  document.getElementById('aiResultTitle').textContent=title||'Gemini 첨삭 결과';
+  document.getElementById('aiResultMeta').textContent=meta;
+  document.getElementById('aiResultBody').innerHTML=aiResultHtml(result||{});
+  openModal('aiResultModal');
+}
+function openAIGradeDetail(gradeId){
+  const g=db.grades.find(x=>x.id===gradeId);if(!g?.aiResult)return;
+  const a=db.answers.find(x=>x.id===g.answerId);
+  openAIResult(g.aiResult,a?.title||'Gemini 첨삭 결과',`${g.source} · ${g.date||''}`);
+}
+function openLatestAIGrade(answerId){
+  const g=db.grades.filter(x=>x.answerId===answerId&&x.aiResult).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+  if(!g){alert('저장된 첨삭 결과가 없습니다.');return;}
+  openAIGradeDetail(g.id);
+}
+
+async function runGeminiGrading(id){
+  const a=db.answers.find(x=>x.id===id);if(!a)return;
+  const apiKey=getGeminiKey();
+  if(!apiKey){
+    alert('먼저 [Gemini 설정 · 백업] 메뉴에서 Gemini API 키를 입력하고 저장해 주세요.');
+    showPage('backup');
+    return;
+  }
+  const hasQ=Boolean(a.questionText||a.questionPdf);
+  const hasA=Boolean(a.answerText||a.answerPdf);
+  if(!hasQ||!hasA){
+    alert('첨삭을 위해 [문제]와 [나의 답안] 중 텍스트 입력 또는 PDF 첨부가 모두 필요합니다. [수정]을 눌러 입력해 주세요.');
+    return;
+  }
+  const btn=[...document.querySelectorAll('#answerList button')].find(b=>b.getAttribute('onclick')===`runGeminiGrading('${id}')`);
+  if(btn){btn.disabled=true;btn.dataset.oldText=btn.textContent;btn.textContent='Gemini 분석 중…';}
+  try{
+    const model=getGeminiModel();
+    const prior=db.grades.filter(g=>g.answerId===a.id&&g.aiResult).slice(0,1).map(g=>({date:g.date,score:g.score,missing:g.aiResult.missing_issues||[]}));
+    const targetMax=Number(a.max)>0?Number(a.max):100;
+    const w1=Number((targetMax*0.20).toFixed(1));
+    const w2=Number((targetMax*0.30).toFixed(1));
+    const w3=Number((targetMax*0.35).toFixed(1));
+    const w4=Number((targetMax-(w1+w2+w3)).toFixed(1));
+    const schemaHint={
+      total_score: 0,
+      max_score: targetMax,
+      summary: "전체 총평",
+      criteria: [
+        {name: "쟁점 추출", score: 0, max: w1, comment: "평가 코멘트"},
+        {name: "법리 및 판례", score: 0, max: w2, comment: "평가 코멘트"},
+        {name: "사안 포섭", score: 0, max: w3, comment: "평가 코멘트"},
+        {name: "결론 및 논증 구성", score: 0, max: w4, comment: "평가 코멘트"}
+      ],
+      issue_analysis: [
+        {issue: "핵심 쟁점명", points_awarded: 0, points_possible: Number((targetMax*0.25).toFixed(1)), expected: "모범적으로 서술해야 할 요지", evaluation: "작성 답안에 대한 평가"}
+      ],
+      strengths: ["잘 작성한 부분"],
+      missing_issues: ["누락되었거나 보완이 필요한 쟁점"],
+      corrections: [
+        {original_excerpt: "답안의 기존 문장 또는 표현", problem: "법리·포섭상 부족한 점", suggested_revision: "고쳐 쓴 문장 제안"}
+      ],
+      improved_answer: "개선된 모범 답안 구성 예시",
+      previous_attempt_comparison: prior.length ? [{issue: "이전 시도와 비교한 쟁점", status: "개선됨 또는 반복 누락", comment: "비교 설명"}] : [],
+      next_study_tasks: ["복습할 조문·판례·쟁점"],
+      caveats: ["제공된 자료 범위 내 평가에 따른 유의사항"]
+    };
+
+    const parts=[];
+    const addPdfPart=(label,pdf)=>{
+      if(!pdf?.base64)return;
+      parts.push({text:`[첨부 PDF - ${label}: ${pdf.name}]`});
+      parts.push({inline_data:{mime_type:pdf.mimeType||'application/pdf',data:pdf.base64}});
+    };
+
+    const prompt=[
+      '당신은 대한민국 변호사시험(사례형·기록형) 전문 채점·첨삭 위원입니다.',
+      '제공된 문제, 나의 답안, 모범답안(있는 경우), 참고 자료(있는 경우)만을 근거로 엄격하고 구체적으로 채점·첨삭하세요. 제공되지 않은 사실관계를 임의로 지어내지 마세요.',
+      `이 답안의 배점 만점은 ${targetMax}점입니다. 항목별 평가(criteria)의 배점(max) 합계가 반드시 ${targetMax}점이 되도록 구성하세요.`,
+      `전체 평가 점수(total_score)와 만점(max_score=${targetMax})은 항목별 평가 점수의 합계와 정확히 일치하게 산출하세요.`,
+      '판례 법리를 평가하거나 설명할 때 사건번호(예: 2020다12345)나 판례공보 번호를 암기·기재하도록 요구하거나 감점 사유로 삼지 마세요. 법리 요지와 사안 포섭 중심으로 평가하세요.',
+      `답안 제목: ${a.title}`,
+      `유형: ${a.type} / 과목: ${a.subject} / 답안 배점 만점: ${targetMax}점`,
+      `[문제 텍스트]\n${a.questionText||(a.questionPdf?'첨부된 문제 PDF 참조':'미입력')}`,
+      `[나의 답안 텍스트]\n${a.answerText||(a.answerPdf?'첨부된 나의 답안 PDF 참조':'미입력')}`,
+      (a.modelText||a.modelPdf)?`[모범 답안 텍스트]\n${a.modelText||(a.modelPdf?'첨부된 모범 답안 PDF 참조':'')}`:'',
+      (a.referenceText||a.referencePdf)?`[참고 자료 텍스트]\n${a.referenceText||(a.referencePdf?'첨부된 참고 자료 PDF 참조':'')}`:'',
+      prior.length?`[이전 첨삭 이력 참고 — 이전과 동일한 쟁점이 계속 누락·부족한 경우 쟁점 명칭(issue/missing_issues)을 일관되게 유지하세요]\n${JSON.stringify(prior)}`:'',
+      '반드시 아래 JSON 구조와 동일한 키 이름을 가진 유효한 JSON 객체 하나만 반환하세요. 마크다운 코드블록(```) 없이 순수 JSON만 출력하세요:',
+      JSON.stringify(schemaHint)
+    ].filter(Boolean).join('\n\n');
+
+    parts.push({text:prompt});
+    addPdfPart('문제',a.questionPdf);
+    addPdfPart('나의 답안',a.answerPdf);
+    addPdfPart('모범 답안',a.modelPdf);
+    addPdfPart('참고 자료',a.referencePdf);
+
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        contents:[{role:'user',parts}],
+        generationConfig:{
+          responseMimeType:'application/json',
+          temperature:0.2
+        }
+      })
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data?.error?.message||`HTTP ${res.status} 오류`);
+
+    const rawText=data?.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    if(!rawText)throw new Error('Gemini 응답이 비어 있습니다.');
+    const cleaned=rawText.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
+    const r=JSON.parse(cleaned);
+
+    const criteriaArr=Array.isArray(r.criteria)?r.criteria:[];
+    const criteriaScores=criteriaArr.map(x=>Number(x.score)).filter(n=>Number.isFinite(n));
+    const criteriaMaxes=criteriaArr.map(x=>Number(x.max)).filter(n=>Number.isFinite(n)&&n>0);
+    const rawMaxSum=criteriaMaxes.length?criteriaMaxes.reduce((acc,v)=>acc+v,0):targetMax;
+    const scale=(rawMaxSum>0&&Math.abs(rawMaxSum-targetMax)>0.01)?(targetMax/rawMaxSum):1;
+    if(scale!==1){
+      criteriaArr.forEach(x=>{
+        if(Number.isFinite(Number(x.max)))x.max=Number((Number(x.max)*scale).toFixed(1));
+        if(Number.isFinite(Number(x.score)))x.score=Number((Number(x.score)*scale).toFixed(1));
+      });
+    }
+    const scaledScores=criteriaArr.map(x=>Number(x.score)).filter(n=>Number.isFinite(n));
+    const summedScore=scaledScores.length?scaledScores.reduce((acc,v)=>acc+v,0):Number(r.total_score);
+    const score=Number.isFinite(summedScore)?Number(summedScore.toFixed(1)):null;
+    const max=Number(targetMax.toFixed(1));
+    r.total_score=score;
+    r.max_score=max;
+    const grade={
+      id:uid(),
+      answerId:a.id,
+      source:`Gemini (${model})`,
+      score,
+      max,
+      breakdown:(r.criteria||[]).map(x=>`${x.name}: ${x.score}/${x.max} — ${x.comment||''}`).join('\n'),
+      strength:(r.strengths||[]).join('\n'),
+      feedback:(r.summary||'')+'\n\n'+(r.missing_issues||[]).join('\n'),
+      model:r.improved_answer||'',
+      aiResult:r,
+      date:dateNow()
+    };
+    db.grades.unshift(grade);
+    save();
+    openAIResult(r,a.title,`${a.type} · ${a.subject} · ${dateNow()} · ${model}`);
+  }catch(err){
+    console.error(err);
+    alert('Gemini 첨삭 실패: '+(err.message||err));
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=btn.dataset.oldText||'Gemini 첨삭하기';}
+  }
+}
+
+function archiveAnswer(id){const a=db.answers.find(x=>x.id===id);if(!a)return;if(!confirm('이 답안을 보관할까요? 첨삭 기록과 통계는 그대로 유지됩니다.'))return;a.archived=true;a.archivedAt=dateNow();save()}
+function unarchiveAnswer(id){const a=db.answers.find(x=>x.id===id);if(!a)return;a.archived=false;delete a.archivedAt;save()}
+function deleteAnswer(id){
+  const a=db.answers.find(x=>x.id===id);
+  if(!a)return;
+  if(!confirm(`'${a.title||'이 답안'}'을 완전히 삭제할까요? 연결된 첨삭 기록도 함께 삭제되며 되돌릴 수 없습니다.`))return;
+  db.answers=db.answers.filter(x=>x.id!==id);
+  db.grades=db.grades.filter(g=>g.answerId!==id);
+  save();
+}
+function toggleArchivedView(){showArchivedAnswers=!showArchivedAnswers;renderAnswers()}
+function currentModeAllAnswers(){return db.answers.filter(a=>(a.type||'사례형')===siteMode)}
+function currentModeAnswers(){return currentModeAllAnswers().filter(a=>!a.archived)}
+function currentModeGrades(){const ids=new Set(currentModeAllAnswers().map(a=>a.id));return db.grades.filter(g=>ids.has(g.answerId));}
+
+function renderDashboard(){
+  const answers=currentModeAnswers(),grades=currentModeGrades();
+  mAnswers.textContent=answers.length;
+  mGraded.textContent=grades.filter(x=>x.score!==null).length;
+  mIssues.textContent=getGeminiKey()?'연결됨':'미설정';
+}
+
+function renderAnswers(){
+  let q=(answerSearch.value||'').toLowerCase(),s=subjectFilter.value;
+  const toggle=document.getElementById('archiveViewToggle');
+  if(toggle)toggle.textContent=showArchivedAnswers?'일반 답안 보기':'보관 답안 보기';
+  let arr=currentModeAllAnswers().filter(a=>!!a.archived===showArchivedAnswers&&(!s||a.subject===s)&&[a.title,a.subject].join(' ').toLowerCase().includes(q));
+  answerList.innerHTML=arr.map(a=>{
+    const aiGrades=db.grades.filter(g=>g.answerId===a.id&&g.aiResult).sort((x,y)=>String(y.date||'').localeCompare(String(x.date||'')));
+    const latest=aiGrades[0];
+    const resultButton=latest
+      ?`<button class="small secondary" onclick="openLatestAIGrade('${a.id}')">첨삭 결과${aiGrades.length>1?' ('+aiGrades.length+'회)':''}</button><button class="small outline" onclick="runGeminiGrading('${a.id}')">재첨삭</button>`
+      :`<button class="small" onclick="runGeminiGrading('${a.id}')">Gemini 첨삭하기</button>`;
+    const archiveButton=a.archived
+      ?`<button class="small secondary" onclick="unarchiveAnswer('${a.id}')">보관 해제</button>`
+      :`<button class="small outline" onclick="archiveAnswer('${a.id}')">보관</button>`;
+    const deleteButton=`<button class="small danger" onclick="deleteAnswer('${a.id}')">삭제</button>`;
+    const textBadges=[
+      (a.questionText||a.questionPdf)?`<span class="tag">문제 ${a.questionText?a.questionText.length+'자':''}${a.questionPdf?(a.questionText?' · ':'')+'PDF':''}</span>`:'',
+      (a.answerText||a.answerPdf)?`<span class="tag">나의 답안 ${a.answerText?a.answerText.length+'자':''}${a.answerPdf?(a.answerText?' · ':'')+'PDF':''}</span>`:'',
+      (a.modelText||a.modelPdf)?`<span class="tag">모범 답안 ${a.modelText?a.modelText.length+'자':''}${a.modelPdf?(a.modelText?' · ':'')+'PDF':''}</span>`:'',
+      (a.referenceText||a.referencePdf)?`<span class="tag">참고 자료 ${a.referenceText?a.referenceText.length+'자':''}${a.referencePdf?(a.referenceText?' · ':'')+'PDF':''}</span>`:''
+    ].filter(Boolean).join('');
+    return `<div class="item"><div style="min-width:0"><strong>${esc(a.title)} ${a.archived?'<span class="tag amber">보관됨</span>':''}</strong><small>${esc(a.subject||'과목 미지정')} · ${esc(a.date||'날짜 미정')} · ${a.time?a.time+'분 · ':''}${a.max||100}점</small><div class="pillrow" style="margin-top:6px">${textBadges}${latest?`<span class="tag green">첨삭 완료 · ${latest.score===null?'점수 미입력':`${latest.score}/${latest.max}점`}</span>`:''}</div></div><div class="actions">${resultButton}<button class="small secondary" onclick="openAnswerModal(db.answers.find(x=>x.id==='${a.id}'))">수정</button>${archiveButton}${deleteButton}</div></div>`;
+  }).join('')||`<div class="empty">${showArchivedAnswers?'보관된 답안이 없습니다.':'등록된 답안이 없습니다.'}</div>`;
+}
+
+function latestGradePerAnswer(grades){const map=new Map();for(const g of grades){if(g.score===null||!(g.max>0))continue;const prev=map.get(g.answerId);if(!prev||String(g.date||'')>String(prev.date||''))map.set(g.answerId,g);}return [...map.values()]}
+function aiTextList(value){return Array.isArray(value)?value.map(x=>typeof x==='string'?x:(x?.text||x?.issue||x?.name||'')).filter(Boolean):[]}
+function normalizedIssue(text){
+  return String(text||'')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g,' ')
+    .replace(/(누락|미기재|미흡|부족|불충분|생략|검토|포섭|적용|판단|인정|성립|여부|문제|쟁점|법리|요건|책임|항변|청구|권리|의무|위반|취소|무효|해제|해지|손해배상|관련|대한|의|및|과|와|을|를|이|가|은|는|에서|으로|로|도|만|한|할|하는|된|되는)/g,' ')
+    .replace(/[\s\p{P}\p{S}]+/gu,'')
+    .slice(0,100);
+}
+function issueTokens(text){
+  const cleaned=String(text||'')
+    .toLowerCase()
+    .replace(/[\p{P}\p{S}]+/gu,' ')
+    .split(/\s+/)
+    .map(w=>w.replace(/(의|을|를|이|가|은|는|에서|으로|로|도|만|부터|까지|에게|한테|와|과|및)$/g,''))
+    .filter(w=>w.length>=2);
+  const stop=new Set(['누락','미기재','미흡','부족','불충분','생략','검토','포섭','적용','판단','인정','성립','여부','문제','쟁점','법리','요건','설명','서술','기재','항목','부분','내용','취지','관계','기준','사안','답안','이전','시도','동일','반복','계속','여전히','보완','개선']);
+  return [...new Set(cleaned.filter(w=>!stop.has(w)))];
+}
+function extractAiSignals(grades){
+  const missing=[],improved=[],remaining=[],weakness=[];
+  for(const g of grades){
+    const r=g.aiResult;if(!r)continue;
+    for(const item of aiTextList(r.missing_issues))missing.push({text:item,subject:db.answers.find(a=>a.id===g.answerId)?.subject||'과목 미지정'});
+    for(const x of (Array.isArray(r.issue_analysis)?r.issue_analysis:[])){
+      const issue=x.issue||x.title||'쟁점';
+      const detail=[x.evaluation,x.comment,x.expected].filter(Boolean).join(' ');
+      if(/누락|빠뜨|미기재|언급하지|부족|불충분|검토하지|포섭하지/i.test(detail))missing.push({text:issue,subject:db.answers.find(a=>a.id===g.answerId)?.subject||'과목 미지정'});
+    }
+    for(const x of (Array.isArray(r.previous_attempt_comparison)?r.previous_attempt_comparison:[])){
+      const status=String(x.status||'');
+      const item={text:x.issue||x.topic||'비교 쟁점',detail:x.comment||'',status};
+      if(/개선|향상|해결|보완|좋아졌/i.test(status+' '+item.detail))improved.push(item);
+      if(/반복|미흡|부족|미해결|여전|누락/i.test(status+' '+item.detail))remaining.push(item);
+    }
+    for(const c of (Array.isArray(r.criteria)?r.criteria:[])){
+      const name=String(c.name||''),comment=String(c.comment||''),score=Number(c.score),max=Number(c.max);
+      const ratio=max>0?score/max:null,label=name+' '+comment;
+      let category='';
+      if(/포섭|적용|사실관계|사안/i.test(label))category='사실관계 포섭 부족';
+      else if(/법리|판례|조문|규범|요건/i.test(label))category='법리·조문 설명 부족';
+      else if(/결론|구성|논증|문장|체계/i.test(label))category='결론·논증·답안 구성';
+      else if(/쟁점|논점/i.test(label))category='쟁점 추출·누락';
+      if(category&&(ratio===null||ratio<0.75||/부족|미흡|누락|불충분/i.test(comment)))weakness.push({category,subject:db.answers.find(a=>a.id===g.answerId)?.subject||'과목 미지정'});
+    }
+  }
+  return {missing,improved,remaining,weakness};
+}
+
+function renderAnalytics(){
+  const grades=currentModeGrades().filter(x=>x.score!==null&&x.max>0);
+  const latest=latestGradePerAnswer(grades);
+  const scores=latest.map(x=>x.score/x.max*100);
+  aAverage.textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'—';
+  aBest.textContent=scores.length?Math.max(...scores).toFixed(1):'—';
+  aLow.textContent=scores.length?Math.min(...scores).toFixed(1):'—';
+  aCount.textContent=latest.length;
+
+  const by={};
+  latest.forEach(g=>{const a=db.answers.find(y=>y.id===g.answerId);const label=a?.subject||'과목 미지정';(by[label]??=[]).push(g.score/g.max*100)});
+  const items=Object.entries(by).map(([label,vals])=>({label,avg:vals.reduce((a,b)=>a+b,0)/vals.length,count:vals.length})).sort((a,b)=>a.avg-b.avg);
+  subjectStats.innerHTML=items.map(x=>`<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(x.label)}</b><b>${x.avg.toFixed(1)}점 <small class="muted">(${x.count}개 답안)</small></b></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,x.avg))}%"></span></div></div>`).join('')||'<div class="empty">현재 모드의 점수 데이터가 없습니다.</div>';
+}
+
+function renderAll(){
+  let el=document.getElementById('subjectFilter'),v=el.value;
+  el.innerHTML='<option value="">전체 과목</option>'+modeSubjects().map(s=>`<option value="${s}">${s}</option>`).join('');
+  el.value=modeSubjects().includes(v)?v:'';
+  updateSiteModeUI();
+  refreshGeminiStatus();
+  renderDashboard();
+  renderAnswers();
+  renderAnalytics();
+}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bar-exam-lab-gemini-backup-'+dateNow()+'.json';a.click();URL.revokeObjectURL(url)}
+function importData(){let f=importFile.files[0];if(!f){alert('복원할 JSON 파일을 선택하세요.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.answers)||!Array.isArray(x.grades))throw Error();if(!confirm('현재 데이터를 백업 파일 내용으로 교체할까요?'))return;db={...blank(),...x};save();alert('복원했습니다.')}catch(e){alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
+function clearData(){if(confirm('모든 답안·첨삭 기록을 삭제할까요? 이 작업은 되돌릴 수 없습니다.')){db=blank();save()}}
+renderAll();
+</script>
+</body></html>
